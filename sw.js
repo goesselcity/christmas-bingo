@@ -1,5 +1,7 @@
-// Revision 4.3: versioned shell. No API responses or local photos are cached here.
-const CACHE = 'goessel-bingo-local-first-v4-3-20261117-' + self.registration.scope;
+// Revision 4.4: versioned shell + hint-photo cache. No API responses or player photos are cached here.
+const CACHE = 'goessel-bingo-local-first-v4-4-20261211-' + self.registration.scope;
+// Rev 4.4: hint photos use their own cache so app updates don't throw them away.
+const HINT_CACHE = 'goessel-bingo-hints-v1-' + self.registration.scope;
 const SHELL = ['index.html', 'app.js'].map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {
@@ -19,6 +21,15 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url), scope = new URL(self.registration.scope);
   if (u.origin !== scope.origin) return;
+  // Rev 4.4: hint photos - show the saved copy right away, refresh it in the background.
+  if (u.pathname.startsWith(new URL('hints/', scope).pathname)) {
+    const net = caches.open(HINT_CACHE).then(c => fetch(u.href, { cache: 'no-cache' })
+      .then(r => (r.ok ? c.put(u.href, r.clone()) : Promise.resolve()).then(() => r)));
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(caches.open(HINT_CACHE).then(c => c.match(u.href))
+      .then(hit => hit || net.catch(() => Response.error())));
+    return;
+  }
   const nav = e.request.mode === 'navigate' && (u.pathname === scope.pathname || u.pathname === new URL('index.html', scope).pathname),
     asset = SHELL.includes(u.href);
   if (!nav && !asset) return;
