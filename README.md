@@ -154,3 +154,12 @@ ROLLBACK
 Keep prior source and deployment versions. Pause and preserve data before any
 rollback. Do not clear local storage/IndexedDB: it may contain the only copies
 of unsubmitted photos. Old code may not understand locally created cards.
+
+## Photo hints (Revision 4.4)
+
+- Tapping an empty square with a hint shows **Add photo / Show photo hint / Cancel**. Squares without a hint still open the camera directly.
+- Hint images go in a `hints/` folder next to `index.html`, named `hint-01.jpg` through `hint-24.jpg`.
+- The `HINTS` list near the top of `app.js` pairs each clue with its file. The clue text must match the Admin spreadsheet (capitals and punctuation are ignored). If you reword a clue, update this list too.
+- Keep hint images about 600 px wide and under 100 KB. **Remove GPS/location data** and crop out house numbers and license plates. GitHub Pages files are public.
+- A missing hint file shows a "not available" note instead of breaking the square.
+- The service worker keeps a copy of each hint after it is loaded once, so hints still open with a weak signal.
