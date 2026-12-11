@@ -1,4 +1,6 @@
 'use strict';
+// Revision 4.4 - optional photo hints: tapping an empty square offers Add photo / Show photo hint.
+//   Hint images live in the hints/ folder and are matched to clues by text (see HINTS below).
 // Revision 4.3 - first-visit page (Start Bingo / Print a Card, no automatic player form),
 //   Print a Card opens on the game's start day, "Uploading your submission…" spinner,
 //   quiet review-status check so the phone reflects spreadsheet approval.
@@ -8,6 +10,47 @@ const TEST_KEY = new URLSearchParams(location.hash.slice(1)).get('test') || '';
 const $ = id => document.getElementById(id), KEY = 'christmas-bingo-v2-token', LIST = 'christmas-bingo-players';
 let db = null, dbPromise = null, ready = false, INFO = null, card = null, token = '', players = [], busy = false, selected = null, bgPromise = null, bgTimer = null, submitting = false;
 const photos = new Map(), cardLocks = new Map();
+
+// ---------- Rev 4.4: photo hints ----------
+// Left side must match the clue text in the Admin spreadsheet (case and punctuation are ignored).
+// Right side is the image file in the hints/ folder. Remove a line (or leave the file out) and
+// that square simply has no hint button. Keep hint images small (about 600px wide) and GPS-free.
+const HINTS = [
+  ['Two Bigfoots in Santa hats', 'hint-01.jpg'],
+  ['Golden star on the chimney', 'hint-02.jpg'],
+  ['Red & green lanterns across the yard', 'hint-03.jpg'],
+  ['A long trail of candy canes', 'hint-04.jpg'],
+  ['A parade of tiny trees to the porch', 'hint-05.jpg'],
+  ['Tall tree peeking over the roof', 'hint-06.jpg'],
+  ['Two little trees guard the door', 'hint-07.jpg'],
+  ['Three glowing garage doors', 'hint-08.jpg'],
+  ['Lights dance over two rocking chairs', 'hint-09.jpg'],
+  ['Christmas pictures on a wall by a flag', 'hint-10.jpg'],
+  ['MERRY CHRISTMAS sign by the door', 'hint-11.jpg'],
+  ['An inflatable yard party', 'hint-12.jpg'],
+  ['Lamppost by a porch of colorful icicles', 'hint-13.jpg'],
+  ['All aboard the light-up train!', 'hint-14.jpg'],
+  ['Front window wrapped like a candy cane', 'hint-15.jpg'],
+  ['Colorful wreaths in the windows', 'hint-16.jpg'],
+  ['Arched window & icicle-trimmed garage', 'hint-17.jpg'],
+  ['Santa traded reindeer for wheels!', 'hint-18.jpg'],
+  ["Rudolph leads Santa's sleigh", 'hint-19.jpg'],
+  ['Lit star over a straw-filled stable', 'hint-20.jpg'],
+  ['Any roofline light show', 'hint-21.jpg'],
+  ['Icicles on a tall triangle roof', 'hint-22.jpg'],
+  ['Glowing cone tree by the garage', 'hint-23.jpg'],
+  ['Red & white strands on the porch', 'hint-24.jpg']
+];
+const hintKey = c => String(c || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const HINT_MAP = new Map(HINTS.map(([c, f]) => [hintKey(c), new URL('hints/' + f, location.href).href]));
+function hintFor(clue) { return HINT_MAP.get(hintKey(clue)) || ''; }
+// Fetch each hint once while online so the service worker keeps a copy for weak-signal spots.
+let hintsWarmed = false;
+function warmHints() {
+  if (hintsWarmed || !navigator.onLine || !INFO || !Array.isArray(INFO.clues)) return;
+  hintsWarmed = true;
+  INFO.clues.forEach(c => { const u = hintFor(c); if (u) fetch(u).catch(() => {}); });
+}
 
 function message(t, err = false) { $('message').textContent = t; $('message').className = err ? 'error' : ''; }
 
@@ -224,7 +267,8 @@ function render() {
     t.textContent = i === 12 ? 'FREE' : shortClue(clue);
     b.append(t);
     if (p) { const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = '✓'; badge.title = 'Saved on this device'; b.append(badge); }
-    b.onclick = () => { if (p) showPhotoMenu(i); else { selected = i; $('file').click(); } };
+    // Rev 4.4: squares with a hint open a small menu; squares without one go straight to the camera.
+    b.onclick = () => { if (p) showPhotoMenu(i); else if (hintFor(clue)) showSquareMenu(i); else { selected = i; $('file').click(); } };
     $('grid').append(b);
   });
   $('progress').textContent = card.order.length + ' / 24 clues completed • Photos saved on this device' + (card.firstBingoCount ? ' • First Bingo after ' + card.firstBingoCount + ' clues' : '');
@@ -453,6 +497,60 @@ async function photoMenuAction(a) {
   } finally {
     busy = false;
     render();
+  }
+}
+
+// ---------- Rev 4.4: square menu (Add photo / Show photo hint / Cancel) ----------
+let squareSlot = null;
+function squareMenuEl() {
+  let d = $('squareMenu');
+  if (d) return d;
+  const st = document.createElement('style');
+  st.textContent = '#squareMenu{border:0;border-radius:14px;padding:18px;width:calc(100% - 40px);max-width:360px;background:#fffaf0;color:#0d3d29;text-align:center}' +
+    '#squareMenu::backdrop{background:rgba(0,0,0,.55)}' +
+    '#squareMenu .sm-hint{margin:0 0 12px}' +
+    '#squareMenu .sm-hint img{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:8px;background:#000}' +
+    '#squareMenu .sm-note{font-size:14px;color:#5b6660;margin:6px 0 0}' +
+    '#squareMenu p.sm-title{margin:0 0 12px;font-weight:600}' +
+    '#squareMenu .sm-btns{display:grid;gap:8px}' +
+    '#squareMenu button{font:inherit;padding:11px;border-radius:10px;border:1px solid #0d3d29;background:#fff;color:#0d3d29}' +
+    '#squareMenu button.sm-main{background:#145a3c;border-color:#145a3c;color:#fff}' +
+    '#squareMenu [hidden]{display:none}';
+  document.head.append(st);
+  d = document.createElement('dialog');
+  d.id = 'squareMenu';
+  d.innerHTML = '<p class="sm-title"></p><div class="sm-hint" hidden><img alt=""><p class="sm-note"></p></div><div class="sm-btns">' +
+    '<button type="button" class="sm-main" data-a="photo">Add photo</button>' +
+    '<button type="button" data-a="hint">Show photo hint</button>' +
+    '<button type="button" data-a="cancel">Cancel</button></div>';
+  document.body.append(d);
+  const im = d.querySelector('img'), note = d.querySelector('.sm-note');
+  im.addEventListener('load', () => { note.textContent = 'Enjoy the displays from the street.'; });
+  im.addEventListener('error', () => { im.hidden = true; note.textContent = 'This hint photo isn\'t available right now. Try again with a signal.'; });
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) squareMenuAction(b.dataset.a); });
+  return d;
+}
+function showSquareMenu(i) {
+  if (busy || !card || isSubmitted() || card.draft || !canPlay()) return;
+  const d = squareMenuEl();
+  squareSlot = i;
+  d.querySelector('.sm-title').textContent = shortClue(card.clues[i]);
+  d.querySelector('.sm-hint').hidden = true;
+  d.querySelector('[data-a="hint"]').hidden = false;
+  if (!d.open) d.showModal();
+}
+function squareMenuAction(a) {
+  const d = $('squareMenu'), slot = squareSlot;
+  if (a === 'cancel') { d.close(); return; }
+  if (a === 'photo') { d.close(); selected = slot; $('file').click(); return; }
+  if (a === 'hint') {
+    const box = d.querySelector('.sm-hint'), im = box.querySelector('img');
+    im.hidden = false;
+    box.querySelector('.sm-note').textContent = 'Loading hint…';
+    im.alt = 'Photo hint: ' + shortClue(card.clues[slot]);
+    im.src = hintFor(card.clues[slot]);
+    box.hidden = false;
+    d.querySelector('[data-a="hint"]').hidden = true;
   }
 }
 
@@ -774,6 +872,7 @@ async function cacheShell() {
     await reg.update();
     await navigator.serviceWorker.ready;
     $('offlineReady').textContent = 'Page prepared for offline reopening. Keep this browser and device.';
+    warmHints();
   } catch (e) {
     $('offlineReady').textContent = 'Photos save locally, but offline reopening is not ready.';
   }
