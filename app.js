@@ -20,7 +20,7 @@ const HINTS = [
   ['Golden star on the chimney', 'hint-02.jpg'],
   ['Red & green lanterns across the yard', 'hint-03.jpg'],
   ['A long trail of candy canes', 'hint-04.jpg'],
-  ['A parade of tiny trees to the porch', 'hint-05.jpg'],
+  ['A row of candy canes leads to the porch', 'hint-05.jpg'],
   ['Tall tree peeking over the roof', 'hint-06.jpg'],
   ['Two little trees guard the door', 'hint-07.jpg'],
   ['Three glowing garage doors', 'hint-08.jpg'],
