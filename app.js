@@ -39,7 +39,7 @@ const HINTS = [
   ['Any roofline light show', 'hint-21.jpg'],
   ['Icicles on a tall triangle roof', 'hint-22.jpg'],
   ['Glowing cone tree by the garage', 'hint-23.jpg'],
-  ['Red & white strands on the porch', 'hint-24.jpg']
+  ['Color-changing strands on the porch', 'hint-24.jpg']
 ];
 const hintKey = c => String(c || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const HINT_MAP = new Map(HINTS.map(([c, f]) => [hintKey(c), new URL('hints/' + f, location.href).href]));
