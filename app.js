@@ -16,12 +16,12 @@ const photos = new Map(), cardLocks = new Map();
 // Right side is the image file in the hints/ folder. Remove a line (or leave the file out) and
 // that square simply has no hint button. Keep hint images small (about 600px wide) and GPS-free.
 const HINTS = [
-  ['Two Bigfoots in Santa hats', 'hint-01.jpg'],
-  ['Golden star on the chimney', 'hint-02.jpg'],
-  ['Red & green lanterns across the yard', 'hint-03.jpg'],
-  ['A long trail of candy canes', 'hint-04.jpg'],
+  ['Bigfoot found a Santa hat. So did his buddy!', 'hint-01.jpg'],
+  ['A golden star sits on the chimney above white icicle lights.', 'hint-02.jpg'],
+  ['Follow the red and green lanterns across the yard.', 'hint-03.jpg'],
+  ['Follow a long trail of candy canes through a yard full of Christmas friends!', 'hint-04.jpg'],
   ['A row of candy canes leads to the porch', 'hint-05.jpg'],
-  ['Tall tree peeking over the roof', 'hint-06.jpg'],
+  ['Find the nursing home’s lit Christmas tree with roofline lights behind it.', 'hint-06.jpg'],
   ['Two little trees guard the door', 'hint-07.jpg'],
   ['Three glowing garage doors', 'hint-08.jpg'],
   ['Lights dance over two rocking chairs', 'hint-09.jpg'],
