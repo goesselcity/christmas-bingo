@@ -16,30 +16,98 @@ const photos = new Map(), cardLocks = new Map();
 // Right side is the image file in the hints/ folder. Remove a line (or leave the file out) and
 // that square simply has no hint button. Keep hint images small (about 600px wide) and GPS-free.
 const HINTS = [
-  ['Bigfoot found a Santa hat. So did his buddy!', 'hint-01.jpg'],
-  ['A golden star sits on the chimney above white icicle lights.', 'hint-02.jpg'],
-  ['Follow the red and green lanterns across the yard.', 'hint-03.jpg'],
-  ['Follow a long trail of candy canes through a yard full of Christmas friends!', 'hint-04.jpg'],
-  ['A row of candy canes leads to the porch', 'hint-05.jpg'],
-  ['Find the nursing home’s lit Christmas tree with roofline lights behind it.', 'hint-06.jpg'],
-  ['Two little trees guard the door', 'hint-07.jpg'],
-  ['Three glowing garage doors', 'hint-08.jpg'],
-  ['Lights dance over two rocking chairs', 'hint-09.jpg'],
-  ['Christmas pictures on a wall by a flag', 'hint-10.jpg'],
-  ['MERRY CHRISTMAS sign by the door', 'hint-11.jpg'],
-  ['An inflatable yard party', 'hint-12.jpg'],
-  ['Lamppost by a porch of colorful icicles', 'hint-13.jpg'],
-  ['All aboard the light-up train!', 'hint-14.jpg'],
-  ['Front window wrapped like a candy cane', 'hint-15.jpg'],
-  ['Colorful wreaths in the windows', 'hint-16.jpg'],
-  ['Arched window & icicle-trimmed garage', 'hint-17.jpg'],
-  ['Santa traded reindeer for wheels!', 'hint-18.jpg'],
-  ["Rudolph leads Santa's sleigh", 'hint-19.jpg'],
-  ['Lit star over a straw-filled stable', 'hint-20.jpg'],
-  ['Any roofline light show', 'hint-21.jpg'],
-  ['Icicles on a tall triangle roof', 'hint-22.jpg'],
-  ['Glowing cone tree by the garage', 'hint-23.jpg'],
-  ['Strands of lights change colors on the porch.', 'hint-24.jpg']
+  [
+    "Two Bigfoots in Santa hats",
+    "hint-01.jpg"
+  ],
+  [
+    "Golden star on the chimney",
+    "hint-02.jpg"
+  ],
+  [
+    "Red & green lanterns across the yard",
+    "hint-03.jpg"
+  ],
+  [
+    "A long trail of candy canes",
+    "hint-04.jpg"
+  ],
+  [
+    "Candy canes leading to the porch",
+    "hint-05.jpg"
+  ],
+  [
+    "Two little trees guard the door",
+    "hint-07.jpg"
+  ],
+  [
+    "Three glowing garage doors",
+    "hint-08.jpg"
+  ],
+  [
+    "Lights dance over two rocking chairs",
+    "hint-09.jpg"
+  ],
+  [
+    "Santa's beside a glowing driveway arch.",
+    "hint-10.jpg"
+  ],
+  [
+    "MERRY CHRISTMAS sign by the door",
+    "hint-11.jpg"
+  ],
+  [
+    "An inflatable yard party",
+    "hint-12.jpg"
+  ],
+  [
+    "Three candles glow upstairs.",
+    "hint-13.jpg"
+  ],
+  [
+    "All aboard the light-up train!",
+    "hint-14.jpg"
+  ],
+  [
+    "Butterfly garden gazebo all aglow",
+    "hint-15.jpg"
+  ],
+  [
+    "Giant Christmas bulbs line the sidewalk.",
+    "hint-16.jpg"
+  ],
+  [
+    "Pool break! Santa is on a float.",
+    "hint-17.jpg"
+  ],
+  [
+    "Santa traded reindeer for wheels!",
+    "hint-18.jpg"
+  ],
+  [
+    "Rudolph leads Santa's sleigh",
+    "hint-19.jpg"
+  ],
+  [
+    "Lit star over a straw-filled stable",
+    "hint-20.jpg"
+  ],
+  [
+    "Gnome for the holidays!",
+    "hint-21.jpg"
+  ],
+  [
+    "Hoop, hoop, hooray! A lit basketball hoop.",
+    "hint-22.jpg"
+  ],
+  [
+    "Find the yard that spells JOY!",
+    "hint-23.jpg"
+  ],
+  [
+    "Candy canes guard a glowing bridge.",
+    "hint-24.jpg"
+  ]
 ];
 const hintKey = c => String(c || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const HINT_MAP = new Map(HINTS.map(([c, f]) => [hintKey(c), new URL('hints/' + f, location.href).href]));
