@@ -15,7 +15,7 @@ const photos = new Map(), cardLocks = new Map();
 // Left side must match the clue text in the Admin spreadsheet (case and punctuation are ignored).
 // Right side is the image file in the hints/ folder. Remove a line (or leave the file out) and
 // that square simply has no hint button. Keep hint images small (about 600px wide) and GPS-free.
-Replace only the const HINTS array in the hint-enabled app.js.
+// Replace only the const HINTS array in the hint-enabled app.js.
 const HINTS = [
   [
     "Two Bigfoots in Santa hats",
