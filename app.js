@@ -452,11 +452,11 @@ async function compress(file) {
   if (file.size > 25000000) throw Error('Choose a photo under 25 MB.');
   const url = URL.createObjectURL(file);
   try {
-    const im = await loadImage(url), s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    const im = await loadImage(url), s = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(im.width * s));
     c.height = Math.max(1, Math.round(im.height * s));
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    for (const q of [.85, .75, .65, .5, .35]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 1300000) return d; }
+    for (const q of [.8, .7, .6, .5, .35]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 600000) return d; }
     throw Error('Photo too large.');
   } finally {
     URL.revokeObjectURL(url);
