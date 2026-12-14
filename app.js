@@ -685,7 +685,7 @@ async function runBackground() {
 // ---------- Card picture (full photos fitted above clue labels) ----------
 async function buildCardImage(opts = {}) {
   if (!card) throw Error('No card loaded.');
-  const priv = !!opts.isPrivate, T = priv ? 360 : 240, G = 8, P = 30, H = priv ? 260 : 200, W = P * 2 + T * 5 + G * 4, HEIGHT = H + P + T * 5 + G * 4 + P, c = document.createElement('canvas');
+  const priv = !!opts.isPrivate, T = priv ? 360 : 240, G = 8, P = 30, H = priv ? 260 : 200, L = priv ? 72 : 56, W = P * 2 + T * 5 + G * 4, HEIGHT = H + P + L + T * 5 + G * 4 + P, c = document.createElement('canvas');
   c.width = W;
   c.height = HEIGHT;
   const x = c.getContext('2d');
@@ -713,6 +713,9 @@ async function buildCardImage(opts = {}) {
   } else {
     fitLine('Community Christmas Bingo', 170, 24);
   }
+  x.fillStyle = '#ffe7a8';
+  x.font = 'bold ' + (priv ? 60 : 46) + 'px Georgia';
+  'BINGO'.split('').forEach((ch, n) => x.fillText(ch, P + n * (T + G) + T / 2, H + P + L - 16));
   const win = new Set(winning().flat());
   function wrap(text, cx, y, width, size) {
     x.font = 'bold ' + size + 'px system-ui';
@@ -726,7 +729,7 @@ async function buildCardImage(opts = {}) {
     ls.forEach((l, i) => x.fillText(l, cx, y + i * (size + 3)));
   }
   for (let i = 0; i < 25; i++) {
-    const tx = P + (i % 5) * (T + G), ty = H + P + Math.floor(i / 5) * (T + G), p = photos.get(i), labelH = priv ? 85 : 68;
+    const tx = P + (i % 5) * (T + G), ty = H + P + L + Math.floor(i / 5) * (T + G), p = photos.get(i), labelH = priv ? 85 : 68;
     x.fillStyle = i === 12 ? '#b3202a' : '#fffaf0';
     x.fillRect(tx, ty, T, T);
     if (i === 12) {
