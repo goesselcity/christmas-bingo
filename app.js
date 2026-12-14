@@ -42,7 +42,7 @@ const HINTS = [
     "hint-06.jpg"
   ],
   [
-    "Two little trees guard the door",
+    "Red lights trace a tall roofline",
     "hint-07.jpg"
   ],
   [
@@ -66,7 +66,7 @@ const HINTS = [
     "hint-12.jpg"
   ],
   [
-    "Three candles glow upstairs.",
+    "Three candles glow upstairs",
     "hint-13.jpg"
   ],
   [
